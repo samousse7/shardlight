@@ -18,9 +18,11 @@ const ART_LIST = [
 ];
 
 const Art = {
-  img: {}, real: {}, pixel: {}, _portraits: {}, _backdrops: {},
+  img: {}, real: {}, pixel: {}, _portraits: {}, _backdrops: {}, ui: {},
   async load(onProgress) {
     let done = 0;
+    // optional Gemini menu ornaments (assets/ui/orn_corner.png, orn_crest.png, orn_strip.png)
+    for (const k of ['corner', 'crest', 'strip']) loadImage(`assets/ui/orn_${k}.png`).then(im => { if (im) this.ui[k] = im; });
     const jobs = ART_LIST.map(async item => {
       let im = null;
       for (const ext of ['png', 'jpg', 'webp']) {

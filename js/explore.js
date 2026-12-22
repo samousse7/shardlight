@@ -545,6 +545,16 @@ class ExploreScene {
     if (e.npc) {
       const n = e.npc;
       this.faceTo(n.x, n.y); if (p.x !== n.x) n.face = p.x > n.x ? 1 : -1; n.dir = { up: 'down', down: 'up', left: 'right', right: 'left' }[p.dir];
+      // Ninefold players offer a game, unless they have something new to say (the '!' bubble)
+      const P = typeof cardPlayerHere === 'function' && cardPlayerHere(S, n.id) && !(TALK.alert && TALK.alert(n.id, S));
+      if (P) {
+        const st = S.cardStats[n.id] || {}, rec = st.w || st.l || st.d ? `Won ${st.w || 0}  ·  Lost ${st.l || 0}` : 'Not played yet';
+        this.chooser = { title: `${(SPEAKERS[n.id] || {}).name || n.id}`, options: [
+          { label: P.talkLabel || 'Talk', sub: P.talkLabel ? 'Open' : 'Chat', color: '#ffffff', fn: () => this.say(TALK[n.talk](S)) },
+          { label: 'Ninefold', sub: rec, color: '#d8b25a', fn: () => this.say([[n.id, P.hi]], () => startCardDuel(this, n.id)) },
+        ] };
+        return;
+      }
       const lines = TALK[n.talk](S);
       this.say(lines);
       return;
@@ -794,6 +804,11 @@ class ExploreScene {
       const d = dir || (face > 0 ? 'right' : 'left'), view = d === 'down' ? 'front' : d === 'up' ? 'back' : 'side';
       ctx.save(); ctx.fillStyle = 'rgba(0,0,0,0.3)'; ctx.beginPath(); ctx.ellipse(x, y - 2, 10 * sc, 3.4 * sc, 0, 0, TAU); ctx.fill(); ctx.restore();
       SPR.draw(ctx, sid, view, walk ? SPR.walkFrame(walk) : 'stand', x, y, sc, d === 'right');
+      if (id && typeof cardPlayerHere === 'function' && cardPlayerHere(S, id) && !(TALK.alert && TALK.alert(id, S))) {
+        // Ninefold player: a little card floats over their head
+        const top = sid === 'pip' || sid === 'nell' ? 40 : 50, by = y - top * sc - 34 + Math.sin(G.t * 3 + fx) * 3;
+        ctx.save(); ctx.translate(x, by + 13); ctx.rotate(Math.sin(G.t * 2 + fx) * 0.12); drawCardBack(ctx, -11, -13, 22); ctx.restore();
+      }
       if (id && TALK.alert && TALK.alert(id, S)) {
         const top = sid === 'pip' ? 40 : 50, by = y - top * sc - 10 + Math.sin(G.t * 5) * 4;
         ctx.save(); ctx.fillStyle = '#ffe36a'; ctx.strokeStyle = '#3a2400'; ctx.lineWidth = 3; ctx.beginPath(); ctx.arc(x, by, 15, 0, TAU); ctx.fill(); ctx.stroke(); ctx.restore();
@@ -1012,7 +1027,7 @@ class ExploreScene {
     const busy = this.dlg || this.menu || this.chooser || this.card || this.shop;
     if (this.id === 'world' && this.mini && !busy) this.drawMinimap(ctx);
     if (!busy) {
-      if (UI.button(ctx, W - 170, 16, 154, 56, 'Menu', { size: 24 })) this.openMenu();
+      if (UI.button(ctx, W - 170, 16, 154, 56, 'Menu', { size: 24, glow: storyUnlocked(S).length > (S.storySeen || 0) })) this.openMenu();
       if (UI.button(ctx, W - 236, 16, 56, 56, Sound.muted ? '×' : '♪', { size: 26 })) Sound.setMuted(!Sound.muted);
       if (!S.flags.walked && this.id === 'village') UI.text(ctx, 'Tap where you want to go. Tap people to talk.', W / 2, 660, { size: 24, weight: 700, align: 'center', color: '#ffffff', stroke: 'rgba(10,10,30,0.85)', strokeW: 6, alpha: 0.7 + 0.3 * Math.sin(G.t * 3) });
     }

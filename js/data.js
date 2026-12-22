@@ -105,6 +105,41 @@ const INTRO_TEXT = [
   'Its light is draining away into the earth... and three friends are about to find out why.',
 ];
 
+// ---- Story so far: each entry unlocks when its flag is set (shown in the Menu, Story tab)
+const STORY_CHAPTERS = { 1: 'The Heartcrystal', 2: 'The Sunken Spire' };
+const STORY = [
+  { ch: 1, flag: null, title: 'The song goes silent', text: 'For a thousand years the Heartcrystal of Brindlewood sang over the valley. Tonight its song stopped, and its light began draining into the earth.' },
+  { ch: 1, flag: 'metElder', title: 'Two guardians', text: 'Elder Maren gave Kael Pyra, the Fox of Embers, and Lyra Glacia, the Owl of the Frozen Star. With a guardian, a hero can draw magic from monsters.' },
+  { ch: 1, flag: 'sawForest', title: 'Into the Mistwood', text: 'Past the Brindle Plains, the trail wound into the Mistwood, a deep forest of tall trees, streams and little glowing mushrooms.' },
+  { ch: 1, flag: 'sawGate', title: 'The Whispering Caves', text: 'High in the northern mountains, the crystals of the Whispering Caves glowed a sickly purple. Deep below, something was humming.' },
+  { ch: 1, flag: 'bossDown', title: 'The Colossus', text: 'At the bottom waited the Colossus, a giant of rock and crystal drinking the Heartcrystal\'s light. When it fell, Voltan, the Stag of Storms, broke free!' },
+  { ch: 1, flag: 'demoDone', title: 'The song returns', text: 'The Heartcrystal sang again. But Elder Maren was worried: a monster like that does not wake up by itself, and crystals all over the kingdom are going dark.' },
+  { ch: 2, flag: 'ch2', title: 'A gull from the sea', text: 'A messenger gull brought a letter from Captain Rourke of Saltmere: the great crystal of the Sunken Spire has gone dark, and ships are breaking on the rocks.' },
+  { ch: 2, flag: 'rockslide', title: 'Quake Fist!', text: 'For years a rockslide had blocked the western road. Bram smashed it to pieces with his Quake Fist, and the way to the coast was open.' },
+  { ch: 2, flag: 'metRourke', title: 'Captain Rourke', text: 'The lighthouse had burned for three hundred years, until four nights ago. Since then, said Rourke, the Spire floods and drains as if the sea were breathing.' },
+  { ch: 2, flag: 'nellTalk', title: 'Nell\'s secret', text: 'Nell, the old keeper\'s granddaughter, whispered that the crystal now listens to something that sings in the dark... and that supplies hide behind a cracked wall.' },
+  { ch: 2, flag: 'tideLow', title: 'The tide wheel', text: 'Inside the Spire, Bram heaved the giant tide wheel. Old gates groaned open deep below, and the flooded hall drained away.' },
+  { ch: 2, flag: 'boss2Down', title: 'The Warden', text: 'In the lantern room, a vast sea serpent was coiled around the dark crystal. "The Master has spoken," it hissed. The heroes freed Marina, the Serpent of the Tides.' },
+  { ch: 2, flag: 'boss2Down', title: 'The Hooded Stranger', text: 'A hooded figure stepped out of a violet light. "Two crystals freed. It changes nothing. The kingdom\'s light will sink." Then he vanished.' },
+  { ch: 2, flag: 'ch2Done', title: 'Across the sea', text: 'Someone is putting out the crystals on purpose. Rourke offered his ship to Lumen City, across the eastern sea, where the royal scholars may know who.' },
+];
+function storyUnlocked(S) { return STORY.filter(e => !e.flag || S.flags[e.flag]); }
+// what to do next, for a child picking the game up again
+function storyGoal(S) {
+  const f = S.flags;
+  if (!f.metElder) return 'Talk to Elder Maren by the Heartcrystal.';
+  if (!f.sawForest) return 'Leave the village and cross the Brindle Plains to the Mistwood.';
+  if (!f.sawGate) return 'Go through the Mistwood to the Whispering Caves in the northern mountains.';
+  if (!f.bossDown) return 'Go down to the bottom of the Whispering Caves and find what is drinking the light.';
+  if (!f.demoDone) return 'Go home to Brindlewood and talk to Elder Maren.';
+  if (!f.rockslide) return 'Head west across the Brindle Plains to the rockslide. Bram can smash it!';
+  if (!f.metRourke) return 'Follow the coast road west to Saltmere and find Captain Rourke by the docks.';
+  if (!f.tideLow) return 'Cross the causeway to the Sunken Spire and find the great tide wheel.';
+  if (!f.boss2Down) return 'Climb the Sunken Spire to the lantern room at the very top.';
+  if (!f.ch2Done) return 'Return to Saltmere and talk to Captain Rourke.';
+  return 'Chapter 3 is coming soon! Explore, collect magic and make your guardians stronger.';
+}
+
 const PIP_TIPS = [
   [['pip', 'Are you going to the caves? I saw purple lightning up there!'], ['pip', 'Grandma Maren says monsters carry magic inside them. Use DRAW in a fight to take it!']],
   [['pip', 'Old Tobin says the miners hid secret rooms behind CRACKED walls in the caves. Look carefully!']],

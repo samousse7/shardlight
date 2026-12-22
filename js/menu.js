@@ -12,20 +12,26 @@ class FieldMenu {
     ctx.fillStyle = 'rgba(3,5,18,0.72)'; ctx.fillRect(0, 0, W, H);
     ctx.restore();
     UI.panel(ctx, 24, 20, W - 48, H - 40, { r: 20 });
+    UI.ornate(ctx, 24, 20, W - 48, H - 40);
+    UI.ornDivider(ctx, 251, 54, H - 50);
     // tabs
-    const tabs = [['party', 'Party'], ['link', 'Junction'], ['items', 'Items'], ['system', 'System']];
+    const tabs = [['party', 'Party'], ['link', 'Junction'], ['items', 'Items'], ['cards', 'Cards'], ['story', 'Story'], ['system', 'System']];
+    const newStory = storyUnlocked(S).length > (S.storySeen || 0);
     tabs.forEach(([id, label], i) => {
-      if (UI.button(ctx, 46, 44 + i * 70, 190, 58, label, { selected: this.tab === id, size: 24 })) { this.tab = id; this.pick = null; this.itemPick = null; }
+      const isNew = id === 'story' && newStory && this.tab !== 'story';
+      if (UI.button(ctx, 58, 56 + i * 64, 180, 54, label, { selected: this.tab === id, size: 24, glow: isNew, badge: isNew ? 'New' : null, badgeColor: '#c0501a' })) { this.tab = id; this.pick = null; this.itemPick = null; if (id === 'story') this.storyCh = null; }
     });
-    if (UI.button(ctx, 46, H - 104, 190, 58, 'Close', { size: 24, sfx: 'cancel' })) { this.onClose(); return; }
-    UI.text(ctx, 'Guardians', 54, 340, { size: 18, weight: 700, color: '#ffe9a0' });
+    if (UI.button(ctx, 58, H - 116, 180, 56, 'Close', { size: 24, sfx: 'cancel' })) { this.onClose(); return; }
+    UI.text(ctx, 'Guardians', 64, 460, { size: 18, weight: 700, color: '#ffe9a0' });
     Object.keys(GUARDIANS).forEach((g, i) => {
       const own = S.guardians[g].owned, G_ = GUARDIANS[g];
-      UI.text(ctx, own ? `${G_.name}  Lv ${guardianLevel(g)}` : '???', 54, 372 + i * 30, { size: 19, weight: 700, color: own ? G_.color : '#b8a888' });
+      UI.text(ctx, own ? `${G_.name}  Lv ${guardianLevel(g)}` : '???', 64, 488 + i * 30, { size: 19, weight: 700, color: own ? G_.color : '#b8a888' });
     });
     if (this.tab === 'party') this.drawParty(ctx);
     else if (this.tab === 'link') this.drawLink(ctx);
     else if (this.tab === 'items') this.drawItems(ctx);
+    else if (this.tab === 'story') this.drawStory(ctx);
+    else if (this.tab === 'cards') this.drawCards(ctx);
     else this.drawSystem(ctx);
     if (this.msg) { this.msg.t -= G.rawDt; UI.text(ctx, this.msg.text, 760, H - 56, { size: 22, weight: 700, align: 'center', color: '#bfffd0', alpha: Math.min(1, this.msg.t * 2) }); if (this.msg.t <= 0) this.msg = null; }
   }
@@ -315,6 +321,103 @@ class FieldMenu {
         });
       });
       UI.wrap(ctx, 'Bold green = junctioned. Apart, it fades slowly, never below half its best.', 224, 12).forEach((l, i) => UI.text(ctx, l, px + 4, 452 + owned.length * 28 + i * 16, { size: 12, color: '#c8d0f0' }));
+    }
+  }
+  drawStory(ctx) {
+    const all = storyUnlocked(S);
+    S.storySeen = Math.max(S.storySeen || 0, all.length);
+    const cur = Math.max(...all.map(e => e.ch)), ch = this.storyCh || cur;
+    UI.text(ctx, 'Story so far', 276, 64, { size: 34, weight: 700, font: SERIF });
+    Object.keys(STORY_CHAPTERS).map(Number).forEach((c, i) => {
+      const open = c <= cur;
+      if (UI.button(ctx, 880 + i * 178, 38, 168, 50, open ? `Chapter ${c}` : '???', { size: 19, selected: c === ch, disabled: !open })) this.storyCh = c;
+    });
+    UI.text(ctx, `Chapter ${ch}  ·  ${STORY_CHAPTERS[ch]}`, 276, 112, { size: 22, weight: 700, font: SERIF, color: '#ffe9a0' });
+    // open entries plus one '???' teaser, split evenly into two columns
+    const list = STORY.filter(e => e.ch === ch), colW = 452, top = 138;
+    const shown = [];
+    for (const e of list) { const open = !e.flag || S.flags[e.flag]; shown.push({ e, open }); if (!open) break; }
+    const split = Math.ceil(shown.length / 2);
+    let y = top;
+    shown.forEach(({ e, open }, i) => {
+      if (i === split) y = top;
+      const x = 276 + (i < split ? 0 : 1) * (colW + 28);
+      const lines = open ? UI.wrap(ctx, e.text, colW - 30, 16, 500) : [];
+      ctx.save(); ctx.translate(x + 8, y + 9); ctx.rotate(Math.PI / 4);
+      ctx.fillStyle = open ? '#b0582a' : '#c8b898'; ctx.fillRect(-5, -5, 10, 10); ctx.restore();
+      if (open) {
+        UI.text(ctx, e.title, x + 24, y + 10, { size: 20, weight: 800, font: SERIF, color: '#7a3a14' });
+        lines.forEach((l, k) => UI.text(ctx, l, x + 24, y + 37 + k * 21, { size: 16, weight: 500 }));
+      } else UI.text(ctx, '??? Keep playing to find out...', x + 24, y + 10, { size: 18, weight: 700, color: '#b8a888' });
+      y += 28 + lines.length * 21 + 12;
+    });
+    // what to do next
+    const gy = 584;
+    ctx.save(); ctx.fillStyle = 'rgba(176,88,42,0.12)'; UI.rr(ctx, 276, gy, 956, 76, 14); ctx.fill();
+    ctx.lineWidth = 2; ctx.strokeStyle = 'rgba(150,70,30,0.45)'; UI.rr(ctx, 276, gy, 956, 76, 14); ctx.stroke(); ctx.restore();
+    const gl = UI.wrap(ctx, storyGoal(S), 840, 20, 700).slice(0, 2);
+    UI.text(ctx, 'Next', 298, gy + 38, { size: 16, weight: 800, color: '#a04a18' });
+    gl.forEach((l, k) => UI.text(ctx, l, 366, gy + 38 - (gl.length - 1) * 13 + k * 26, { size: 20, weight: 700 }));
+  }
+  drawCards(ctx) {
+    cardsInit(S);
+    const cur = S.flags.ch3 ? 3 : S.flags.ch2 ? 2 : 1, album = CARD_DEFS.filter(c => c.ch <= cur);
+    const owned = album.filter(c => S.cards[c.id]).length;
+    UI.text(ctx, 'Ninefold', 276, 64, { size: 34, weight: 700, font: SERIF });
+    UI.text(ctx, `Album ${owned} / ${album.length}   ·   ${cardCount(S)} cards in all`, 440, 66, { size: 16, weight: 700, color: '#c8d0f0' });
+    // card clubs: beat every player in a town once
+    Object.entries(CARD_REGIONS).filter(([, r]) => r.ch <= cur).forEach(([rid, r], i) => {
+      const ps = Object.keys(CARD_PLAYERS).filter(k => CARD_PLAYERS[k].region === rid), beat = ps.filter(k => (S.cardStats[k] || {}).w > 0).length;
+      UI.text(ctx, `${r.name}: ${beat}/${ps.length} beaten${S.cardClub[rid] ? '  ·  Club prize won!' : ''}`, 1232, 52 + i * 22, { size: 14, weight: 700, align: 'right', color: S.cardClub[rid] ? '#2e7a3a' : '#c8d0f0' });
+    });
+    // deck
+    UI.text(ctx, 'Your deck', 276, 112, { size: 20, weight: 700, color: '#ffe9a0' });
+    const deck = playerHand(S, {}), cw = 90;
+    deck.forEach((id, i) => {
+      const x = 276 + i * (cw + 12), y = 128;
+      drawCardFace(ctx, id, x, y, cw, 'p', {});
+      if (UI.hit(x, y, cw, cw * CARD_RATIO)) { this.cardSel = id; Sound.sfx('cursor'); }
+    });
+    UI.text(ctx, (S.deck || []).length ? 'Tap a card in the album, then "Use in deck".' : 'Your 5 strongest cards play for you.', 800, 150, { size: 14, color: '#c8d0f0', maxW: 420 });
+    if (UI.button(ctx, 800, 172, 160, 48, 'Strongest', { size: 18 })) { S.deck = []; this.msg = { text: 'Your deck is now your 5 strongest cards.', t: 2 }; }
+    // album
+    UI.text(ctx, 'Album', 276, 270, { size: 20, weight: 700, color: '#ffe9a0' });
+    const aw = 74, per = 12;
+    album.forEach((c, i) => {
+      const x = 276 + (i % per) * (aw + 6), y = 286 + Math.floor(i / per) * (aw * CARD_RATIO + 10), n = S.cards[c.id] || 0;
+      if (n) {
+        drawCardFace(ctx, c.id, x, y, aw, null, { lift: this.cardSel === c.id });
+        if (n > 1) { ctx.fillStyle = '#3a220c'; UI.rr(ctx, x + aw - 26, y + aw * CARD_RATIO - 20, 24, 18, 6); ctx.fill(); UI.text(ctx, 'x' + n, x + aw - 14, y + aw * CARD_RATIO - 11, { size: 12, weight: 900, align: 'center', color: '#fff1d4', light: true, shadowColor: 'transparent' }); }
+        if (UI.hit(x, y, aw, aw * CARD_RATIO)) { this.cardSel = c.id; Sound.sfx('cursor'); }
+      } else {
+        ctx.save(); ctx.globalAlpha = 0.45; drawCardBack(ctx, x, y, aw); ctx.restore();
+        UI.text(ctx, String(CARDS[c.id].no), x + aw / 2, y + aw * CARD_RATIO / 2 + 26, { size: 13, weight: 800, align: 'center', color: '#fff1d4', light: true, shadowColor: 'transparent' });
+      }
+    });
+    // selected card
+    const sid = this.cardSel && S.cards[this.cardSel] ? this.cardSel : null, by = 594;
+    ctx.save(); ctx.fillStyle = 'rgba(140,100,50,0.1)'; UI.rr(ctx, 276, by, 956, 74, 12); ctx.fill(); ctx.restore();
+    if (!sid) { UI.text(ctx, 'Tap a card to see it. Win cards by beating Ninefold players (look for the card over their heads).', 296, by + 37, { size: 16, color: '#c8d0f0', maxW: 920 }); return; }
+    const c = CARDS[sid];
+    UI.text(ctx, cardName(sid), 296, by + 24, { size: 22, weight: 800, font: SERIF });
+    UI.text(ctx, `Level ${c.lv}${c.el ? '  ·  ' + ELEM_NAMES[c.el] : ''}${c.rare ? '  ·  Rare' : ''}  ·  You have ${S.cards[sid]}`, 296, by + 52, { size: 15, weight: 700, color: '#c8d0f0' });
+    const inDeck = (S.deck || []).filter(d => d === sid).length;
+    if (UI.button(ctx, 700, by + 11, 200, 52, inDeck ? 'Remove from deck' : 'Use in deck', { size: 17, disabled: !inDeck && (S.deck || []).length >= 5 && false })) {
+      S.deck = S.deck || [];
+      if (inDeck) S.deck.splice(S.deck.indexOf(sid), 1);
+      else { if (S.deck.length >= 5) S.deck.shift(); if (inDeck < S.cards[sid]) S.deck.push(sid); }
+    }
+    // refine, like FF8's Card Mod
+    const m = c.mod, can = m && !c.rare && cardCount(S) > 5;
+    let label = 'Refine', sub = c.rare ? 'Rare cards can\'t be refined' : !m ? '-' : cardCount(S) <= 5 ? 'Keep at least 5 cards' : '';
+    let who = null;
+    if (m && m.spell) { who = S.party.slice().sort((a, b) => (a.stock[m.spell] || 0) - (b.stock[m.spell] || 0))[0]; if (can) sub = `${HEROES[who.id].name} +${m.n} ${SPELLS[m.spell].name}`; }
+    else if (m && m.item && can) sub = `+${m.n} ${ITEMS[m.item].name}`;
+    if (UI.button(ctx, 914, by + 11, 300, 52, label, { size: 18, sub, disabled: !can })) {
+      removeCard(S, sid);
+      if (m.spell) addStock(who, m.spell, m.n); else S.items[m.item] = (S.items[m.item] || 0) + m.n;
+      Sound.sfx('gain'); this.msg = { text: `Refined ${cardName(sid)}: ${sub}.`, t: 2.4 }; saveGame();
+      if (!S.cards[sid]) this.cardSel = null;
     }
   }
   drawItems(ctx) {

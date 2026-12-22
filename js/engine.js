@@ -280,6 +280,124 @@ const UI = {
     const small = Math.min(w, h) < 90;
     UI.parchment(ctx, x, y, w, h, { r: o.r ?? 14, frame: small ? 7 : 12, studs: !small, rule: !small });
   },
+  // ---- tribal ornaments for the big menu frame (drawn; replaced by Gemini art in assets/ui/ when present)
+  ORN: { dark: '#4a2e14', mid: '#7a5228', gold: '#f0d080' },
+  _blade(ctx, p0, c, p2, wmax, side = 1, steps = 26) {
+    // a tapered, slightly curved blade from p0 to p2 (pointed at both ends, fattest near p0)
+    const L = [], R = [];
+    for (let i = 0; i <= steps; i++) {
+      const t = i / steps, u = 1 - t;
+      const x = u * u * p0[0] + 2 * u * t * c[0] + t * t * p2[0], y = u * u * p0[1] + 2 * u * t * c[1] + t * t * p2[1];
+      const dx = 2 * u * (c[0] - p0[0]) + 2 * t * (p2[0] - c[0]), dy = 2 * u * (c[1] - p0[1]) + 2 * t * (p2[1] - c[1]), l = Math.hypot(dx, dy) || 1;
+      const w = wmax * Math.pow(Math.sin(Math.PI * Math.min(1, t * 1.25 + 0.06)), 0.7) * (1 - t * 0.6) / 2;
+      L.push([x - dy / l * w * side, y + dx / l * w * side]); R.push([x + dy / l * w * 0.35 * side, y - dx / l * w * 0.35 * side]);
+    }
+    ctx.beginPath(); ctx.moveTo(L[0][0], L[0][1]); L.forEach(q => ctx.lineTo(q[0], q[1])); for (let i = R.length - 1; i >= 0; i--) ctx.lineTo(R[i][0], R[i][1]); ctx.closePath();
+  },
+  _koru(ctx, cx, cy, r0, a0, turns, w0) {
+    // a tapered spiral (koru) winding inwards
+    const L = [], R = [], steps = 56, a1 = a0 + turns * TAU;
+    for (let i = 0; i <= steps; i++) {
+      const t = i / steps, r = r0 * (1 - 0.82 * t), a = a0 + (a1 - a0) * t, w = (w0 * (1 - t) + 1.2) / 2;
+      L.push([cx + Math.cos(a) * (r + w), cy + Math.sin(a) * (r + w)]); R.push([cx + Math.cos(a) * (r - w), cy + Math.sin(a) * (r - w)]);
+    }
+    ctx.beginPath(); ctx.moveTo(L[0][0], L[0][1]); L.forEach(q => ctx.lineTo(q[0], q[1])); for (let i = R.length - 1; i >= 0; i--) ctx.lineTo(R[i][0], R[i][1]); ctx.closePath();
+  },
+  _ornFill(ctx, strong = true) {
+    // gilded metal with a dark outline, readable on the frame and on the dark background
+    ctx.fillStyle = UI._goldGrad || (UI._goldGrad = (() => { const g = ctx.createLinearGradient(0, -20, 0, 20); g.addColorStop(0, '#fff0b0'); g.addColorStop(0.45, '#e2b85a'); g.addColorStop(1, '#9a6a24'); return g; })());
+    ctx.fill(); ctx.lineWidth = strong ? 1.6 : 1.2; ctx.strokeStyle = '#3a220c'; ctx.stroke();
+  },
+  // corner piece in local space: the corner is at (0,0), the frame runs along +x and +y
+  ornCorner(ctx) {
+    UI._blade(ctx, [28, -2], [64, -20], [130, -15], 8, 1); UI._ornFill(ctx, false);
+    UI._blade(ctx, [-2, 28], [-20, 64], [-15, 130], 8, -1); UI._ornFill(ctx, false);
+    UI._blade(ctx, [28, 6], [80, -4], [176, 6], 12, 1); UI._ornFill(ctx);
+    UI._blade(ctx, [6, 28], [-4, 80], [6, 176], 12, -1); UI._ornFill(ctx);
+    UI._koru(ctx, 14, 14, 19, Math.PI * 1.25, 1.55, 9); UI._ornFill(ctx);
+    for (const [x, y, r] of [[50, 16, 3.2], [64, 15, 2.6], [77, 14, 2.1], [16, 50, 3.2], [15, 64, 2.6], [14, 77, 2.1]]) { ctx.beginPath(); ctx.arc(x, y, r, 0, TAU); UI._ornFill(ctx, false); }
+    // little crystal in the eye of the spiral
+    ctx.beginPath(); ctx.moveTo(14, 5); ctx.lineTo(21, 14); ctx.lineTo(14, 23); ctx.lineTo(7, 14); ctx.closePath();
+    ctx.fillStyle = lgrad(ctx, 14, 5, 14, 23, [[0, '#e0fbff'], [0.5, '#8fe8ff'], [1, '#8a6ae0']]); ctx.fill(); ctx.lineWidth = 1.4; ctx.strokeStyle = '#3a220c'; ctx.stroke();
+  },
+  ornCrest(ctx, cx, cy, big) {
+    const k = big ? 1 : 0.72;
+    ctx.save(); ctx.translate(cx, cy); ctx.scale(k, k);
+    for (const sx of [-1, 1]) {
+      ctx.save(); ctx.scale(sx, 1);
+      UI._blade(ctx, [34, 4], [76, 16], [124, 8], 7, -1); UI._ornFill(ctx, false);
+      UI._blade(ctx, [34, -4], [84, -16], [150, -3], 10, 1); UI._ornFill(ctx);
+      UI._koru(ctx, 26, 0, 12, Math.PI * 0.9, 1.4, 6.5); UI._ornFill(ctx);
+      for (const [x, y, r] of [[160, -3, 2.8], [171, -3, 2.2], [181, -3, 1.7]]) { ctx.beginPath(); ctx.arc(x, y, r, 0, TAU); UI._ornFill(ctx, false); }
+      ctx.restore();
+    }
+    if (big) { ctx.globalAlpha = 0.5 + 0.2 * Math.sin(G.t * 2.4); drawGlow(ctx, 0, 0, 34, '#9ae8ff', 0.7); ctx.globalAlpha = 1; }
+    ctx.beginPath(); ctx.moveTo(0, -19); ctx.lineTo(11, -2); ctx.lineTo(0, 17); ctx.lineTo(-11, -2); ctx.closePath();
+    ctx.fillStyle = lgrad(ctx, 0, -19, 0, 17, [[0, '#e0fbff'], [0.5, '#8fe8ff'], [1, '#9a6ae8']]); ctx.fill();
+    ctx.lineWidth = 2; ctx.strokeStyle = '#3a220c'; ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(0, -19); ctx.lineTo(0, 17); ctx.moveTo(-11, -2); ctx.lineTo(11, -2); ctx.lineWidth = 1; ctx.strokeStyle = 'rgba(255,255,255,0.6)'; ctx.stroke();
+    ctx.restore();
+  },
+  // shark-tooth band printed on the frame between a and b (horizontal when vertical=false)
+  ornTeeth(ctx, a, b, at, vertical) {
+    const st = typeof Art !== 'undefined' && Art.ui && Art.ui.strip;
+    if (st) {
+      // Gemini strip, tiled along the frame band
+      const hh = 16, k = hh / st.height, tw = st.width * k;
+      ctx.save(); if (vertical) { ctx.translate(at, 0); ctx.rotate(Math.PI / 2); ctx.translate(0, 0); }
+      const yy = vertical ? -hh / 2 : at - hh / 2;
+      ctx.beginPath(); ctx.rect(a, yy, b - a, hh); ctx.clip();
+      for (let p = a; p < b; p += tw) ctx.drawImage(st, p, yy, tw, hh);
+      ctx.restore(); return;
+    }
+    const step = 12, h = 7;
+    ctx.beginPath();
+    for (let p = a; p + step <= b; p += step) {
+      if (vertical) { ctx.moveTo(at - h / 2, p); ctx.lineTo(at + h / 2, p + step / 2); ctx.lineTo(at - h / 2, p + step); }
+      else { ctx.moveTo(p, at + h / 2); ctx.lineTo(p + step / 2, at - h / 2); ctx.lineTo(p + step, at + h / 2); }
+    }
+    ctx.fillStyle = rgba('#3a220c', 0.55); ctx.fill();
+  },
+  ornate(ctx, x, y, w, h) {
+    const img = typeof Art !== 'undefined' && Art.ui;
+    ctx.save();
+    const b = 12, mid = b / 2;
+    // printed teeth on the frame band, leaving room for corners and crests
+    const gem = img && img.corner, e = gem ? 110 : 160, ct = gem ? 100 : 190, cb = gem ? 80 : 150;
+    UI.ornTeeth(ctx, x + e, x + w / 2 - ct, y + mid, false); UI.ornTeeth(ctx, x + w / 2 + ct, x + w - e, y + mid, false);
+    UI.ornTeeth(ctx, x + e, x + w / 2 - cb, y + h - mid, false); UI.ornTeeth(ctx, x + w / 2 + cb, x + w - e, y + h - mid, false);
+    UI.ornTeeth(ctx, y + e, y + h - e, x + mid, true); UI.ornTeeth(ctx, y + e, y + h - e, x + w - mid, true);
+    if (img && img.corner) {
+      // Gemini corner: its bar sits on the frame band, the jewelled knot fills the corner
+      const c = img.corner, cs = 135 / c.width, off = 0.1173 * c.width * cs - mid;
+      for (const [sx, sy, px, py] of [[1, 1, x, y], [-1, 1, x + w, y], [1, -1, x, y + h], [-1, -1, x + w, y + h]]) {
+        ctx.save(); ctx.translate(px, py); ctx.scale(sx, sy); ctx.drawImage(c, -off, -off, c.width * cs, c.height * cs); ctx.restore();
+      }
+      if (img.crest) {
+        const cr = img.crest, tw = 220, th = cr.height * tw / cr.width;
+        ctx.save(); ctx.globalAlpha = 0.45 + 0.2 * Math.sin(G.t * 2.4); drawGlow(ctx, x + w / 2, y + mid, 30, '#9ae8ff', 0.7); ctx.restore();
+        ctx.drawImage(cr, x + w / 2 - tw / 2, y + mid - th * 0.45, tw, th);
+        const bw = 180, bh = cr.height * bw / cr.width;
+        ctx.save(); ctx.translate(x + w / 2, y + h - mid); ctx.scale(1, -1); ctx.drawImage(cr, -bw / 2, -bh * 0.45, bw, bh); ctx.restore();
+      }
+    } else {
+      for (const [sx, sy, px, py] of [[1, 1, x, y], [-1, 1, x + w, y], [1, -1, x, y + h], [-1, -1, x + w, y + h]]) {
+        ctx.save(); ctx.translate(px, py); ctx.scale(sx, sy); UI.ornCorner(ctx); ctx.restore();
+      }
+      UI.ornCrest(ctx, x + w / 2, y + 4, true);
+      UI.ornCrest(ctx, x + w / 2, y + h - 3, false);
+    }
+    ctx.restore();
+  },
+  // a carved divider line with small diamonds and a knot in the middle
+  ornDivider(ctx, x, y0, y1) {
+    ctx.save();
+    ctx.strokeStyle = rgba(UI.ORN.dark, 0.35); ctx.lineWidth = 1.2;
+    ctx.beginPath(); ctx.moveTo(x - 3, y0); ctx.lineTo(x - 3, y1); ctx.moveTo(x + 3, y0); ctx.lineTo(x + 3, y1); ctx.stroke();
+    ctx.fillStyle = rgba(UI.ORN.dark, 0.45);
+    for (let yy = y0 + 24; yy < y1 - 12; yy += 40) { ctx.beginPath(); ctx.moveTo(x, yy - 5); ctx.lineTo(x + 4, yy); ctx.lineTo(x, yy + 5); ctx.lineTo(x - 4, yy); ctx.closePath(); ctx.fill(); }
+    ctx.restore();
+  },
   // parchment panel: light beige paper inside a darker beige frame with brass corner studs
   _paper: null,
   paperTex() {

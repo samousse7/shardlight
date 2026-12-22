@@ -20,6 +20,7 @@ function newGame() {
   S.party[0].links.str = 'flame';
   S.party[1].links.hp = 'heal';
   S.party[0].aff.pyra = 25; S.party[1].aff.glacia = 25;
+  cardsInit(S);
   S.party.forEach(h => { h.affPeak = Object.assign({}, h.aff); });
   S.party.forEach(h => { h.hp = heroStats(h).hpMax; });
 }
@@ -139,6 +140,7 @@ function loadGame() {
       if (!h.aff) h.aff = h.id === 'kael' ? { pyra: 25 } : h.id === 'lyra' ? { glacia: 25 } : {};
       if (!h.affPeak) h.affPeak = Object.assign({}, h.aff);
     });
+    cardsInit(S);
     return true;
   } catch (e) { return false; }
 }

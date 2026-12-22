@@ -552,6 +552,12 @@ class Battle {
       }
     });
     decayAffinity();
+    // now and then a monster leaves its Ninefold card behind
+    if (typeof CARDS !== 'undefined' && S.cards) {
+      const seen = new Set();
+      for (const e of this.enemies) { const id = e.def ? e.def.id || e.id : e.id; if (!id || seen.has(id) || !CARDS[id] || CARDS[id].rare) continue; seen.add(id);
+        if (Math.random() < 0.08) { addCard(S, id); lines.push(`Found a ${cardName(id)} card!`); } }
+    }
     if (lines.length) wait(0.9).then(() => Sound.sfx('levelup'));
     this.result = { exp, ap, gil, items, lines, t: 0 };
   }

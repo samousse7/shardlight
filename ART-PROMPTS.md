@@ -56,3 +56,17 @@ Remplacés par les sprites en pixel art. Les portraits de dialogue sont dans **P
 **Combien d'images ?** 21 au total : 6 décors de combat, 3 héros, 5 habitants, 5 monstres, 3 Gardiens (le boss compte dans les monstres).
 
 **Astuce cohérence** : génère d'abord Kael, puis donne son image à Gemini pour les deux autres héros avec « same art style as this image ». Pareil pour les monstres.
+
+## Ornements du menu (Gemini)
+
+Joindre `gemini/ornaments_ref.png`, puis :
+
+```
+Repaint this sheet as three high-quality ornamental decorations for the menu frame of a fantasy JRPG, in the style of polished HD-2D game interfaces: gilded gold and bronze metal engraved with tribal patterns (flowing koru spirals, tapered blade-like curves, small dots), with small glowing teal-to-violet crystals set into the metal.
+Keep exactly the same three separate elements, in the same positions, shapes and sizes: top left, the bracket for the TOP-LEFT corner of a frame (the spiral with the crystal sits in the corner, the two arms run right and down); in the middle, the wide symmetrical crest with a crystal in the centre; at the bottom, a long thin horizontal border strip with a small repeating pattern that tiles seamlessly.
+Pure flat white background, lots of empty space between the three elements, crisp clean edges, soft metallic shading with light from the top left. No drop shadows, no frame, no text, nothing else. Square 1:1 image.
+```
+
+Déjà fait : la planche de Gemini est dans `gemini/sheets/ornaments.jpg`.
+
+Puis : `python3 tools/make_ornaments.py planche.jpg`. Il écrit `assets/ui/orn_corner.png`, `orn_crest.png` et `orn_strip.png`, que le menu utilise à la place des ornements dessinés.
