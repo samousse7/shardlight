@@ -1,0 +1,16 @@
+<!DOCTYPE html><html><body style="margin:0;background:#333">
+<canvas id="game" style="display:none"></canvas>
+<canvas id="out" width="2560" height="2200"></canvas>
+<script src="../js/engine.js"></script>
+<script src="../js/art.js"></script>
+<script>
+(async()=>{
+  await Art.load();
+  const c=document.getElementById('out'), x=c.getContext('2d');
+  const bgs=['bg_title','bg_village','bg_forest','bg_cave_gate','bg_cave_depths','bg_boss_hall'];
+  bgs.forEach((k,i)=>x.drawImage(Art.get(k),(i%3)*853,Math.floor(i/3)*480,853,480));
+  const sp=ART_LIST.filter(a=>a.kind==='sprite').map(a=>a.key);
+  sp.forEach((k,i)=>{const im=Art.get(k); const cx=(i%7)*365, cy=960+Math.floor(i/7)*420; x.fillStyle=i%2?'#556':'#667'; x.fillRect(cx,cy,365,420); const s=Math.min(340/im.width,400/im.height); x.drawImage(im,cx+(365-im.width*s)/2,cy+410-im.height*s,im.width*s,im.height*s); x.fillStyle='#fff'; x.font='18px sans-serif'; x.fillText(k,cx+6,cy+20);});
+  document.title='done';
+})();
+</script></body></html>

@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="theme-color" content="#05060f">
+<title>Shardlight</title>
+<meta name="claude:search" content="Shardlight is a 2D fantasy role-playing game in the style of classic Final Fantasy, with hand-made pixel-art character sprites on painted maps, explored from a top-down view across a world map, a village at dusk, a forest and a three-floor crystal cave with branching paths and secret passages. Battles use an active time system where players draw magic from monsters, link it to their stats and summon guardian creatures. It plays with touch or keyboard on tablets, phones and computers.">
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="icon" href="icon-512.png">
+<style>
+  html, body { margin: 0; padding: 0; background: #05060f; overflow: hidden; height: 100%;
+    -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; -webkit-tap-highlight-color: transparent; }
+  canvas { display: block; touch-action: none; position: fixed; inset: 0; }
+  #rotate { display: none; position: fixed; inset: 0; background: #05060f; color: #dfe6ff;
+    font: 600 20px "Avenir Next", system-ui, sans-serif; align-items: center; justify-content: center;
+    text-align: center; flex-direction: column; gap: 18px; z-index: 10; }
+  #rotate .icon { width: 60px; height: 96px; border: 4px solid #9fb4ff; border-radius: 12px;
+    animation: turn 2s ease-in-out infinite; }
+  @keyframes turn { 0%, 30% { transform: rotate(0deg); } 60%, 100% { transform: rotate(-90deg); } }
+  @media (orientation: portrait) and (max-width: 900px) { #rotate { display: flex; } }
+</style>
+</head>
+<body>
+<canvas id="game"></canvas>
+<div id="rotate"><div class="icon"></div><div>Turn your device sideways to play</div></div>
+<script src="js/engine.js"></script>
+<script src="js/audio.js"></script>
+<script src="js/art.js"></script>
+<script src="js/sprites.js"></script>
+<script src="js/data.js"></script>
+<script src="js/state.js"></script>
+<script src="js/maps.js"></script>
+<script src="js/tiles.js"></script>
+<script src="js/explore.js"></script>
+<script src="js/menu.js"></script>
+<script src="js/battle.js"></script>
+<script src="js/main.js"></script>
+</body>
+</html>

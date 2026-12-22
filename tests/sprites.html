@@ -1,0 +1,17 @@
+<!DOCTYPE html><html><body style="margin:0;background:#3a4a3a"><canvas id="c"></canvas>
+<script src="../js/sprites.js"></script>
+<script>
+const ids=['kael','lyra','bram','elder','pip','hilda','tobin','mira'];
+const field=[['front','stand'],['front','walk1'],['front','walk2'],['side','stand'],['side','walk1'],['side','walk2'],['back','stand'],['back','walk1']];
+const battle=['idle','ready','run1','attack1','attack2','cast','item','hurt','weak','victory','ko'];
+const mode=new URLSearchParams(location.search).get('m')||'field', S=+(new URLSearchParams(location.search).get('s')||4);
+const c=document.getElementById('c'),x=c.getContext('2d');
+const cols=mode==='field'?field.length:battle.length, rows=mode==='field'?ids.length:3;
+const cw=48*S, ch=66*S; c.width=cols*cw; c.height=rows*ch;
+x.fillStyle='#4a5a46'; x.fillRect(0,0,c.width,c.height);
+for(let r=0;r<rows;r++)for(let k=0;k<cols;k++){ x.fillStyle=(r+k)%2?'#52634d':'#4a5a46'; x.fillRect(k*cw,r*ch,cw,ch);
+  const id=ids[r], X=k*cw+cw/2, Y=r*ch+ch-4*S;
+  if(mode==='field'){const [v,p]=field[k]; SPR.draw(x,id,v,p,X,Y,S,false);} else SPR.draw(x,id,'battle',battle[k],X,Y,S,false);
+}
+window.done=1;
+</script></body></html>

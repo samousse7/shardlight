@@ -1,0 +1,15 @@
+<!DOCTYPE html><html><body style="margin:0;background:#222">
+<canvas id="game" style="display:none"></canvas>
+<script src="../js/engine.js"></script><script src="../js/art.js"></script><script src="../js/maps.js"></script><script src="../js/tiles.js"></script>
+<script>
+window.renderMap = function(id, full) {
+  const t0 = performance.now();
+  const m = MapArt.get(id);
+  const c = document.createElement('canvas'); c.width = m.canvas.width; c.height = m.canvas.height;
+  const x = c.getContext('2d'); x.drawImage(m.canvas, 0, 0);
+  m.props.sort((a,b)=>a.y-b.y).forEach(p => drawProp(x, p));
+  const ms = performance.now() - t0;
+  return { url: c.toDataURL('image/jpeg', 0.85), ms: Math.round(ms), w: c.width, h: c.height, props: m.props.length };
+};
+document.title = 'ready';
+</script></body></html>

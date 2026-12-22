@@ -1,0 +1,18 @@
+<!DOCTYPE html><html><body style="margin:0"><canvas id="c"></canvas>
+<script src="../js/sprites.js"></script>
+<script>
+const q=new URLSearchParams(location.search), mode=q.get('m'), id=q.get('id');
+const c=document.getElementById('c'), x=c.getContext('2d');
+if(mode==='ref'){ // front + side, 10x, light grey
+  const S=10; c.width=2*44*S; c.height=54*S; x.fillStyle='#d9dde3'; x.fillRect(0,0,c.width,c.height);
+  SPR.draw(x,id,'front','stand',22*S,50*S,S,false); SPR.draw(x,id,'side','stand',66*S,50*S,S,false);
+} else { // lineup
+  const ids=['kael','lyra','bram','elder','pip','hilda','tobin','mira'], names=['Kael','Lyra','Bram','Elder Maren','Pip','Hilda','Old Tobin','Mira'];
+  const S=5, cw=40*S; c.width=ids.length*cw; c.height=62*S+70;
+  const g=x.createLinearGradient(0,0,0,c.height); g.addColorStop(0,'#2a3460'); g.addColorStop(1,'#121830'); x.fillStyle=g; x.fillRect(0,0,c.width,c.height);
+  ids.forEach((id,i)=>{ const cx=i*cw+cw/2; x.fillStyle='rgba(0,0,0,0.35)'; x.beginPath(); x.ellipse(cx,56*S,11*S,3*S,0,0,7); x.fill();
+    SPR.draw(x,id,'front','stand',cx,56*S,S,false);
+    x.fillStyle='#e8ecff'; x.font='bold 30px sans-serif'; x.textAlign='center'; x.fillText(names[i],cx,62*S+40); });
+}
+window.done=1;
+</script></body></html>

@@ -1,0 +1,13 @@
+<!DOCTYPE html><html><body style="margin:0"><canvas id="c"></canvas>
+<script src="../js/sprites.js"></script>
+<script>
+const q=new URLSearchParams(location.search), id=q.get('id'), hero=['kael','lyra','bram'].includes(id);
+const c=document.getElementById('c'), x=c.getContext('2d'); c.width=1024; c.height=1024;
+x.fillStyle='#fdfdfb'; x.fillRect(0,0,1024,1024); x.imageSmoothingEnabled=true;
+const P = hero ? [['front','stand'],['back','stand'],['side','stand'],['side','walk1'],['battle','idle'],['battle','attack2'],['battle','cast'],['battle','victory'],['battle','weak']]
+               : [['front','stand'],['back','stand'],['side','stand'],['side','walk1']];
+const n = hero?3:2, cell=1024/n, S = hero?5.2:7.5;
+P.forEach(([v,p],i)=>{ const cx=(i%n+0.5)*cell, cy=(Math.floor(i/n)+0.92)*cell;
+  const f=SPR.get(id,v,p); x.save(); x.imageSmoothingEnabled=true; x.translate(cx,cy); x.drawImage(f,-(SPR.OX+24)*S,-(SPR.OY+52)*S,SPR.FW*S,SPR.FH*S); x.restore(); });
+window.done=1;
+</script></body></html>
